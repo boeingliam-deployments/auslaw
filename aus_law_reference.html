@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUS LAW — Police Use of Force Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: #1e2330;
+    --accent: #e8b84b;
+    --accent2: #4b7be8;
+    --danger: #e84b4b;
+    --success: #4be87a;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --tag: #1e2a40;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SPLASH SCREEN */
+  #splash {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2rem;
+  }
+
+  .splash-flag {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 2rem;
+  }
+  .flag-strip { width: 8px; height: 48px; border-radius: 2px; }
+  .flag-strip:nth-child(1) { background: #00008b; }
+  .flag-strip:nth-child(2) { background: #cc0000; }
+  .flag-strip:nth-child(3) { background: #ffffff; }
+
+  .splash-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    line-height: 1;
+    text-align: center;
+  }
+  .splash-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+
+  .splash-prompt {
+    margin-top: 3rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1.5rem;
+  }
+
+  .state-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    max-width: 700px;
+    width: 100%;
+  }
+
+  .state-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 1rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .state-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .state-btn.federal {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #1a1f2e, #0f1420);
+    border-color: var(--accent2);
+    color: var(--accent2);
+    font-size: 0.9rem;
+  }
+  .state-btn.all {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #1a1400, #201800);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  /* MAIN APP */
+  #app { display: none; min-height: 100vh; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10, 12, 15, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .topbar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .jurisdiction-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .jurisdiction-badge:hover { background: var(--accent2); color: #000; }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem 0.6rem 2.5rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-icon {
+    position: absolute; left: 0.75rem; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-right: 0.25rem;
+  }
+  .filter-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    letter-spacing: 0.05em;
+  }
+  .filter-chip:hover, .filter-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(232,184,75,0.08); }
+  .filter-chip.type-case.active { border-color: var(--danger); color: var(--danger); background: rgba(232,75,75,0.08); }
+  .filter-chip.type-guideline.active { border-color: var(--success); color: var(--success); background: rgba(75,232,122,0.08); }
+  .filter-chip.type-act.active { border-color: var(--accent2); color: var(--accent2); background: rgba(75,123,232,0.08); }
+
+  .results-info {
+    padding: 0.5rem 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .law-grid {
+    padding: 1rem 1.5rem 3rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .law-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    transition: all 0.25s;
+    animation: cardIn 0.3s ease both;
+    cursor: pointer;
+  }
+  .law-card:hover { border-color: rgba(232,184,75,0.4); background: var(--surface2); transform: translateX(4px); }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .card-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .type-act { background: rgba(75,123,232,0.15); color: var(--accent2); border: 1px solid rgba(75,123,232,0.3); }
+  .type-case { background: rgba(232,75,75,0.15); color: var(--danger); border: 1px solid rgba(232,75,75,0.3); }
+  .type-guideline { background: rgba(75,232,122,0.15); color: var(--success); border: 1px solid rgba(75,232,122,0.3); }
+
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1.3;
+    flex: 1;
+  }
+
+  .card-jurisdiction {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    background: var(--tag);
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .card-section {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-summary {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-quote {
+    background: rgba(232,184,75,0.06);
+    border-left: 2px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 6px 6px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: rgba(232,184,75,0.85);
+    line-height: 1.55;
+    margin-bottom: 0.75rem;
+    font-style: italic;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    background: var(--tag);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent2);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .card-link:hover { color: var(--accent); }
+
+  .no-results {
+    padding: 4rem 1.5rem;
+    text-align: center;
+  }
+  .no-results-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .no-results h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .no-results p { font-size: 0.85rem; color: var(--muted); }
+
+  mark { background: rgba(232,184,75,0.25); color: var(--accent); border-radius: 2px; padding: 0 2px; }
+
+  .splash-fade { animation: fadeOut 0.4s ease forwards; }
+  @keyframes fadeOut { to { opacity: 0; pointer-events: none; } }
+  .app-fade { animation: fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (max-width: 600px) {
+    .topbar { padding: 0.75rem 1rem; }
+    .filter-bar { padding: 0.75rem 1rem; }
+    .law-grid { padding: 1rem 1rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-flag">
+    <div class="flag-strip"></div>
+    <div class="flag-strip"></div>
+    <div class="flag-strip"></div>
+  </div>
+  <div class="splash-title">AUS LAW</div>
+  <div class="splash-subtitle">Police Use of Force — Reference Database</div>
+  <div class="splash-prompt">Select your jurisdiction</div>
+  <div class="state-grid">
+    <button class="state-btn all" onclick="selectJurisdiction('ALL')">🇦🇺 All Jurisdictions</button>
+    <button class="state-btn federal" onclick="selectJurisdiction('FEDERAL')">⚖️ Federal</button>
+    <button class="state-btn" onclick="selectJurisdiction('NSW')">NSW</button>
+    <button class="state-btn" onclick="selectJurisdiction('VIC')">VIC</button>
+    <button class="state-btn" onclick="selectJurisdiction('QLD')">QLD</button>
+    <button class="state-btn" onclick="selectJurisdiction('WA')">WA</button>
+    <button class="state-btn" onclick="selectJurisdiction('SA')">SA</button>
+    <button class="state-btn" onclick="selectJurisdiction('TAS')">TAS</button>
+    <button class="state-btn" onclick="selectJurisdiction('ACT')">ACT</button>
+    <button class="state-btn" onclick="selectJurisdiction('NT')">NT</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">AUS LAW</div>
+    <div class="jurisdiction-badge" id="jBadge" onclick="resetJurisdiction()">NSW ↩</div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search acts, sections, keywords, case names..." oninput="doSearch()">
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Type:</span>
+    <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">All</button>
+    <button class="filter-chip type-act" data-filter="act" onclick="setFilter('act', this)">Acts & Sections</button>
+    <button class="filter-chip type-case" data-filter="case" onclick="setFilter('case', this)">Case Law</button>
+    <button class="filter-chip type-guideline" data-filter="guideline" onclick="setFilter('guideline', this)">Guidelines</button>
+    <span class="filter-label" style="margin-left:0.5rem">Topic:</span>
+    <button class="filter-chip" data-topic="force" onclick="setTopic('force', this)">Use of Force</button>
+    <button class="filter-chip" data-topic="lethal" onclick="setTopic('lethal', this)">Lethal Force</button>
+    <button class="filter-chip" data-topic="taser" onclick="setTopic('taser', this)">Taser</button>
+    <button class="filter-chip" data-topic="arrest" onclick="setTopic('arrest', this)">Arrest</button>
+    <button class="filter-chip" data-topic="manslaughter" onclick="setTopic('manslaughter', this)">Manslaughter</button>
+    <button class="filter-chip" data-topic="murder" onclick="setTopic('murder', this)">Murder</button>
+    <button class="filter-chip" data-topic="proportionality" onclick="setTopic('proportionality', this)">Proportionality</button>
+  </div>
+
+  <div class="results-info" id="resultsInfo">Loading...</div>
+  <div class="law-grid" id="lawGrid"></div>
+</div>
+
+<script>
+const LAW_DATA = [
+  // ── FEDERAL ─────────────────────────────────────────────────────────────
+  {
+    id: 1,
+    jurisdiction: "FEDERAL",
+    type: "act",
+    title: "Australian Federal Police Act 1979 — ss. 37, 38, 69C",
+    section: "Sections 37, 38 & 69C + AFP Reg 33",
+    summary: "Grants the AFP authority to use force. The AFP Commissioner issues Commissioner's Order on Operational Safety (CO3 orders) which articulate policies and procedures for use of force. Any use of force must be lawful and compliant with CO3.",
+    quote: "Any use of force by an AFP member in the course of their duties must be lawful and in compliance with CO3.",
+    tags: ["AFP", "federal", "use of force", "CO3", "operational safety"],
+    link: "https://www.legislation.gov.au/Details/C2020C00357"
+  },
+  {
+    id: 2,
+    jurisdiction: "FEDERAL",
+    type: "act",
+    title: "Crimes Act 1914 (Cth) — Section 3ZC",
+    section: "Section 3ZC",
+    summary: "Federal law governing when a constable may discharge a firearm. The person must first be called on to surrender, and the constable must believe on reasonable grounds that the person cannot be apprehended in any other manner.",
+    quote: "The person has, if practicable, been called on to surrender and the constable believes on reasonable grounds that the person cannot be apprehended in any other manner.",
+    tags: ["federal", "firearm", "discharge", "surrender", "apprehension", "lethal force"],
+    link: "https://www.legislation.gov.au/Details/C2019C00028"
+  },
+  {
+    id: 3,
+    jurisdiction: "FEDERAL",
+    type: "guideline",
+    title: "ANZPAA Use of Force Principles",
+    section: "Australia New Zealand Policing Advisory Agency — 2013 Guidelines",
+    summary: "The national policing authority guidelines binding on all Australian police forces. Stipulates that police should only use force that is reasonable, necessary, proportionate and appropriate. No more force than is reasonably necessary for the safe resolution of an incident.",
+    quote: "Police should use no more force than is reasonably necessary and proportionate for the safe resolution of an incident.",
+    tags: ["ANZPAA", "federal", "proportionality", "reasonable force", "national standard", "guideline"],
+    link: "https://www.anzpaa.org.au/ArticleDocuments/291/Australia%20and%20New%20Zealand%20Use%20of%20Force%20Principles.PDF.aspx"
+  },
+  {
+    id: 4,
+    jurisdiction: "FEDERAL",
+    type: "guideline",
+    title: "International Use of Force Standards (Australia Compliant)",
+    section: "1979 Code of Conduct for Law Enforcement Officials & 1990 Basic Principles",
+    summary: "Australia's federal rules on police use of force generally comply with international standards. Intentional lethal use of firearms can only be lawful when strictly unavoidable to protect life. An imminent threat is one expected to materialise in a split second or at most seconds.",
+    quote: "Intentional lethal use of firearms can only be lawful when such use is strictly unavoidable to protect life.",
+    tags: ["international", "federal", "lethal force", "imminent threat", "unavoidable", "human rights"],
+    link: "https://www.policinglaw.info/international-standards"
+  },
+  // ── NSW ─────────────────────────────────────────────────────────────────
+  {
+    id: 5,
+    jurisdiction: "NSW",
+    type: "act",
+    title: "Law Enforcement (Powers and Responsibilities) Act 2002 — Section 230",
+    section: "LEPRA NSW s.230 — Use of Force Generally",
+    summary: "The foundational NSW use of force provision. Police may only use force that is reasonably necessary when exercising any of their functions. Anything beyond this may amount to an assault offence. Officers must justify any force used as reasonable, necessary, proportionate and appropriate.",
+    quote: "It is lawful for a police officer exercising a function under this Act or any other Act or law in relation to an individual or a thing to use such force as is reasonably necessary to exercise the function.",
+    tags: ["LEPRA", "NSW", "use of force", "reasonable force", "s230", "proportionality"],
+    link: "https://www5.austlii.edu.au/au/legis/nsw/consol_act/leara2002451/s230.html"
+  },
+  {
+    id: 6,
+    jurisdiction: "NSW",
+    type: "act",
+    title: "Law Enforcement (Powers and Responsibilities) Act 2002 — Section 231",
+    section: "LEPRA NSW s.231 — Use of Force in Making an Arrest",
+    summary: "Governs the specific force permitted during an arrest. Force must be reasonably necessary and proportionate to effect compliance. Excessive force beyond this threshold may constitute assault. Any officer carrying an array of weapons must be an expert in using those weapons proportionately to the threat they face.",
+    quote: "A police officer who exercises the power to arrest another person may use such force as is reasonably necessary.",
+    tags: ["LEPRA", "NSW", "arrest", "reasonable force", "s231", "proportionality"],
+    link: "https://www5.austlii.edu.au/au/legis/nsw/consol_act/leara2002451/"
+  },
+  {
+    id: 7,
+    jurisdiction: "NSW",
+    type: "act",
+    title: "Crimes Act 1900 NSW — Section 18 — Murder & Manslaughter Defined",
+    section: "Crimes Act 1900 (NSW) s.18",
+    summary: "Defines murder and manslaughter in NSW. Every punishable homicide that is not murder is manslaughter. No act with lawful cause or excuse falls within this section — meaning an unlawful police killing that lacks legal justification absolutely falls within these definitions.",
+    quote: "Every other punishable homicide shall be taken to be manslaughter. No act or omission which was not malicious, or for which the accused had lawful cause or excuse, shall be within this section.",
+    tags: ["Crimes Act", "NSW", "murder", "manslaughter", "s18", "homicide", "lawful excuse"],
+    link: "https://www5.austlii.edu.au/au/legis/nsw/consol_act/ca190082/s18.html"
+  },
+  {
+    id: 8,
+    jurisdiction: "NSW",
+    type: "act",
+    title: "Crimes Act 1900 NSW — Section 19A — Punishment for Murder",
+    section: "Crimes Act 1900 (NSW) s.19A",
+    summary: "Sets the penalty for murder in NSW. Murder carries a maximum penalty of life imprisonment with a standard non-parole period of 20 years. Courts retain discretion to set longer non-parole periods. Applies equally to police officers convicted of murder.",
+    quote: "Murder is a severe criminal offence that may incur life imprisonment with a standard non-parole period of 20 years.",
+    tags: ["Crimes Act", "NSW", "murder", "s19A", "life imprisonment", "penalty"],
+    link: "https://www.austlii.edu.au/au/legis/nsw/consol_act/ca190082/"
+  },
+  {
+    id: 9,
+    jurisdiction: "NSW",
+    type: "act",
+    title: "Crimes Act 1900 NSW — Section 19B — Mandatory Life for Murder of Police",
+    section: "Crimes Act 1900 (NSW) s.19B — inserted by Crimes Amendment (Murder of Police Officers) Act 2011",
+    summary: "Mandates life imprisonment where a police officer is murdered in execution of their duty. Notably this also shows police officers themselves are not above the criminal law — the law equally punishes unlawful killing regardless of who commits it.",
+    quote: "Section 19B requires a court to impose a sentence of life imprisonment where a police officer is murdered in the course of executing their duty.",
+    tags: ["Crimes Act", "NSW", "murder", "s19B", "police officer", "mandatory life", "2011"],
+    link: "https://www.judcom.nsw.gov.au/publications/benchbks/sentencing/murder.html"
+  },
+  {
+    id: 10,
+    jurisdiction: "NSW",
+    type: "act",
+    title: "Crimes Act 1900 NSW — Manslaughter Penalty",
+    section: "Crimes Act 1900 (NSW) s.18(1)(b)",
+    summary: "Manslaughter carries a maximum penalty of 25 years imprisonment in NSW. It is an unlawful killing without intent to cause death, such as by criminal negligence. A police officer who kills through disproportionate use of force may be convicted under this provision.",
+    quote: "Manslaughter carries a maximum penalty of 25 years imprisonment.",
+    tags: ["Crimes Act", "NSW", "manslaughter", "25 years", "criminal negligence", "penalty"],
+    link: "https://www.sydneycriminallawyers.com.au/criminal/legislation/crimes-act/manslaughter/"
+  },
+  {
+    id: 11,
+    jurisdiction: "NSW",
+    type: "case",
+    title: "R v White [2024] NSWSC 1527 — Manslaughter by Criminal Negligence",
+    section: "NSW Supreme Court — November 2024",
+    summary: "Police officer Kristian White tased 95-year-old Clare Nowland who was wandering in a care home holding a small steak knife. She relied on a walker and weighed under 48kg. Prosecutors argued the officer was 'impatient' and neglected his duty of care. Jury found him guilty of manslaughter — the first such verdict in recent Australian history. A senior retired officer noted police 'could have thrown a blanket over her'. White was sentenced to a 2-year Community Correction Order.",
+    quote: "The jury drew an important line in the sand around the appropriate use of tasers, and use of force more generally, by police in Australia.",
+    tags: ["NSW", "manslaughter", "taser", "case law", "2024", "White", "Nowland", "criminal negligence", "disproportionate"],
+    link: "https://www.policinglaw.info/country/australia"
+  },
+  {
+    id: 12,
+    jurisdiction: "NSW",
+    type: "case",
+    title: "Hamilton v State of New South Wales [2016] NSWSC 1311",
+    section: "NSW Supreme Court — 2016",
+    summary: "Police arrested Hamilton for alleged assault of a taxi driver. The court found the arrest complied with s.99 LEPRA but the force used did NOT satisfy s.231. Excessive force was found not proportionate to the plaintiff's alleged crime. Police also failed to comply with Part 15 requirements to provide details and warnings.",
+    quote: "Police used excessive force which was not proportionate to the plaintiff's alleged crime.",
+    tags: ["NSW", "excessive force", "Hamilton", "case law", "2016", "s231", "proportionality", "unlawful"],
+    link: "https://en.wikipedia.org/wiki/Law_Enforcement_(Powers_and_Responsibilities)_Act_2002"
+  },
+  {
+    id: 13,
+    jurisdiction: "NSW",
+    type: "case",
+    title: "NSW v Robinson [2019] HCA — Purpose of Arrest",
+    section: "High Court of Australia — 2019",
+    summary: "The High Court confirmed that the purpose of arrest can only be to charge an individual and bring them before a court. This restricts the justification for using force — force can only be used to serve that legitimate arrest purpose, not punitively or beyond what is needed.",
+    quote: "The purpose of arrest can only be to charge an individual and bring them before a court.",
+    tags: ["NSW", "High Court", "arrest", "2019", "Robinson", "purpose", "charge"],
+    link: "https://nswcourts.com.au/articles/the-laws-and-protocols-governing-the-use-of-force-by-police-in-new-south-wales/"
+  },
+  {
+    id: 14,
+    jurisdiction: "NSW",
+    type: "guideline",
+    title: "NSW Police Use of Force Manual",
+    section: "NSW Police Force — Operational Guidelines",
+    summary: "The internal NSW Police manual governing use of force. States the decision to use force — including a Taser — is an individual one for which every officer will be held accountable. Officers must consider the threat, weapons present, number of persons, age, intoxication, mental illness, size and gender before applying force.",
+    quote: "The decision to use force rests with you. You alone are accountable for your actions. You may be called upon to justify any force you use and demonstrate that it was reasonable, necessary, proportionate and appropriate in the circumstances.",
+    tags: ["NSW", "policy", "use of force manual", "accountability", "taser", "proportionality", "individual decision"],
+    link: "https://nswcourts.com.au/articles/the-laws-and-protocols-governing-the-use-of-force-by-police-in-new-south-wales/"
+  },
+  {
+    id: 15,
+    jurisdiction: "NSW",
+    type: "act",
+    title: "Terrorism (Police Powers) Act 2002 NSW — Exception for Terrorist Acts",
+    section: "Terrorism (Police Powers) Act 2002 (NSW) — Part 7",
+    summary: "The ONLY NSW exception allowing lethal force without imminent threat — and only when a terrorist act has been officially declared. This exception does NOT apply to ordinary police operations. It confirms by contrast that in all other situations, imminent threat IS required for lethal force.",
+    quote: "Police action is authorised when police officers respond to any incident that is declared to be a terrorist act to authorise, direct or use force (including lethal force) that is reasonably necessary.",
+    tags: ["NSW", "terrorism", "exception", "lethal force", "declared terrorist act", "2002"],
+    link: "https://obriensolicitors.com.au/when-can-nsw-police-use-lethal-weapons-shoot-to-kill/"
+  },
+  // ── VIC ─────────────────────────────────────────────────────────────────
+  {
+    id: 16,
+    jurisdiction: "VIC",
+    type: "guideline",
+    title: "Victoria Police Manual — Instructions 101-3 6.3 — Firearms",
+    section: "Victoria Police Manual 101-3, Clause 6.3",
+    summary: "The definitive Victorian guideline on firearm use. Firearms must not be drawn unless extreme danger is anticipated. Firearms may only be discharged when the officer reasonably believes it is necessary to protect life or prevent serious injury. Warning shots must not be fired.",
+    quote: "Firearms must not be drawn by a law enforcement official unless extreme danger is anticipated and firearms may only be discharged when he or she reasonably believes it is necessary to protect life or prevent serious injury.",
+    tags: ["VIC", "Victoria", "firearm", "drawn", "discharge", "extreme danger", "protect life", "guideline"],
+    link: "https://www.policinglaw.info/country/australia"
+  },
+  {
+    id: 17,
+    jurisdiction: "VIC",
+    type: "act",
+    title: "Crimes Act 1958 (VIC) — Section 462A — Use of Force to Prevent Indictable Offence",
+    section: "Crimes Act 1958 (VIC) s.462A",
+    summary: "A person may use force not disproportionate to the objective as they believe on reasonable grounds to be necessary to prevent the commission of an indictable offence or to effect a lawful arrest. A police officer may use lethal force to prevent an offence involving serious injury or death — but only if they believe on reasonable grounds it is necessary.",
+    quote: "A person may use such force not disproportionate to the objective as he believes on reasonable grounds to be necessary to prevent the commission, continuance or completion of an indictable offence.",
+    tags: ["VIC", "Crimes Act", "s462A", "use of force", "indictable offence", "lethal force", "proportionate"],
+    link: "https://classic.austlii.edu.au/au/legis/vic/consol_act/ca195882/s462a.html"
+  },
+  {
+    id: 18,
+    jurisdiction: "VIC",
+    type: "case",
+    title: "Supreme Court of Victoria — Justice Kyrou — Reasonableness of Arrest Force",
+    section: "Supreme Court of Victoria — Use of Force in Arrest",
+    summary: "Justice Kyrou affirmed the test for reasonableness: the person exercising the power of arrest is entitled to use such degree of force as in the circumstances they reasonably believe to be necessary to effect their purpose, provided that the means adopted are such as a reasonable person placed in the same position would adopt.",
+    quote: "The person exercising the power of arrest is entitled to use such a degree of force as in the circumstances they reasonably believe to be necessary to effect their purpose, provided that the means adopted are such as a reasonable person placed as they were placed would adopt.",
+    tags: ["VIC", "case law", "Kyrou", "arrest", "reasonable person", "reasonableness", "proportionality"],
+    link: "https://www.policinglaw.info/country/australia"
+  },
+  // ── QLD ─────────────────────────────────────────────────────────────────
+  {
+    id: 19,
+    jurisdiction: "QLD",
+    type: "act",
+    title: "Police Powers and Responsibilities Act 2000 (QLD) — Section 615",
+    section: "PPRA QLD s.615 — Power to Use Force Against Individuals",
+    summary: "The Queensland equivalent of LEPRA s.230. It is only lawful for a police officer to use reasonably necessary force to exercise a policing power. Applies the same proportionality and necessity test as NSW. Any force beyond this is unlawful.",
+    quote: "It is lawful for a police officer to use reasonably necessary force to exercise the power.",
+    tags: ["QLD", "PPRA", "s615", "use of force", "reasonable force", "proportionality"],
+    link: "https://classic.austlii.edu.au/au/legis/qld/consol_act/ppara2000365/s615.html"
+  },
+  {
+    id: 20,
+    jurisdiction: "QLD",
+    type: "case",
+    title: "Queensland Coroner's Court — Inquest Into Deaths (2017) — Lethal Force Standard",
+    section: "Coroners Court of Queensland — Recommendations 2017 §63",
+    summary: "The Queensland Coroner examined multiple QPS shootings and found officers acted appropriately only because of the nature and immediacy of an imminent lethal threat. The standard confirmed: lethal force is only justified by an actual imminent threat requiring incapacitation. Officers must aim for the armpit hold area to prevent collateral harm.",
+    quote: "Due to the nature and immediacy of an imminent lethal threat, it is essential that the police response is to incapacitate the threat.",
+    tags: ["QLD", "Coroner", "2017", "lethal force", "imminent threat", "shooting", "inquest"],
+    link: "https://www.policinglaw.info/country/australia"
+  },
+  {
+    id: 21,
+    jurisdiction: "QLD",
+    type: "guideline",
+    title: "Human Rights Act 2019 (QLD) — Police Obligations",
+    section: "Human Rights Act 2019 (QLD)",
+    summary: "Queensland police also have obligations under the Human Rights Act 2019 (QLD). If a police action contravenes human rights — including the right to life and the right not to be subjected to cruel treatment — a complaint can be made to the Queensland Police Service and the Human Rights Commission.",
+    quote: "Police have obligations under the Human Rights Act 2019 (Qld). If a police action contravened your human rights you may make a complaint to the QPS and Human Rights Commission.",
+    tags: ["QLD", "Human Rights Act", "2019", "right to life", "complaint", "human rights"],
+    link: "https://www.actionreadyqld.com/police-powers"
+  },
+  // ── WA ──────────────────────────────────────────────────────────────────
+  {
+    id: 22,
+    jurisdiction: "WA",
+    type: "act",
+    title: "Criminal Code WA & Criminal Investigation Act WA — Use of Force in Arrest",
+    section: "Criminal Code (WA) & Criminal Investigation Act (WA) — Arrest Provisions",
+    summary: "WA law provides it is lawful for a police officer engaged in arrest to use force reasonably necessary to overcome resistance. It is also lawful to use any force against any person that is reasonably necessary in the circumstances to exercise the power of arrest. The same proportionality test applies — force cannot exceed what is reasonably necessary.",
+    quote: "It is lawful for a police officer engaged in an arrest to use such force as may be reasonably necessary to overcome any force used by an offender in resisting an arrest.",
+    tags: ["WA", "Western Australia", "Criminal Code", "arrest", "use of force", "proportionality"],
+    link: "https://www.andrewwilliamslawyer.com.au/how-much-force-can-police-officers-use-during-an-arrest.html"
+  },
+  {
+    id: 23,
+    jurisdiction: "WA",
+    type: "case",
+    title: "WA Corruption and Crime Commission — Northbridge Chokehold Investigation (2019)",
+    section: "CCC WA Investigation — November 2019",
+    summary: "The WA CCC investigated a police officer who used a rear chokehold on a young man in a Northbridge car park. The CCC determined force was excessive because the subject 'did not try to escape. He was not resisting arrest. He was not threatening.' The WA Police initially found no breach — but the CCC overruled this after reviewing body-worn camera footage.",
+    quote: "The force was excessive because the man did not try to escape. He was not resisting arrest. He was not threatening.",
+    tags: ["WA", "CCC", "chokehold", "excessive force", "2019", "body camera", "investigation"],
+    link: "https://www.andrewwilliamslawyer.com.au/how-much-force-can-police-officers-use-during-an-arrest.html"
+  },
+  // ── SA ──────────────────────────────────────────────────────────────────
+  {
+    id: 24,
+    jurisdiction: "SA",
+    type: "guideline",
+    title: "SA Police — Use of Force Principles (ANZPAA Aligned)",
+    section: "South Australia Police — Use of Force Policy",
+    summary: "SA Police apply the same ANZPAA national use of force principles. The National Police Research Unit (NPRU) in Adelaide developed minimum training standards for non-lethal weapons and use of force. These are based on the 1995 Project Beacon Victorian approach and set minimum standards for all Australian jurisdictions.",
+    quote: "Resort to lethal force requires restraint, must be proportionate to legitimate objectives, in self-defence or the defence of others.",
+    tags: ["SA", "South Australia", "ANZPAA", "NPRU", "use of force", "training", "proportionality", "Project Beacon"],
+    link: "https://www.aic.gov.au/sites/default/files/2020-05/sarre.pdf"
+  },
+  // ── ACT ─────────────────────────────────────────────────────────────────
+  {
+    id: 25,
+    jurisdiction: "ACT",
+    type: "case",
+    title: "ACT v Crowley & Commonwealth [2012] ACTCA 52 — AFP Duty of Care",
+    section: "ACT Court of Appeal — 2012",
+    summary: "The ACT Court of Appeal considered whether the AFP owed a duty of care in the exercise of its powers. The court overturned a first instance finding. This case confirms that police conduct is subject to scrutiny of courts including duty of care principles — police are not immune from civil or criminal liability for how they exercise force.",
+    quote: "The ACT Court of Appeal examined whether the Australian Federal Police owed a duty of care in the exercise of its policing powers.",
+    tags: ["ACT", "AFP", "duty of care", "2012", "ACTCA", "Crowley", "court of appeal"],
+    link: "https://www.policinglaw.info/country/australia"
+  },
+  // ── GENERAL / ALL ────────────────────────────────────────────────────────
+  {
+    id: 26,
+    jurisdiction: "ALL",
+    type: "guideline",
+    title: "Taser Use Standard — 'Immediate Physical Threat of Serious Harm'",
+    section: "Australia's 2019 UN Convention Against Torture Periodic Report",
+    summary: "In Australia's 2019 report to the UN Committee Against Torture, Australia confirmed the threshold for Taser use across most jurisdictions is 'immediate physical threat of serious harm' — ranked as the highest standard in Australia. All Taser discharge is subject to review including video footage analysis. Use on pregnant women and children is prohibited except in exceptional circumstances.",
+    quote: "The threshold and reporting requirement for the use of Tasers varies across each state and territory, however, in most jurisdictions is 'immediate physical threat of serious harm', which ranks as the highest standard in Australia.",
+    tags: ["taser", "national", "UN", "immediate threat", "serious harm", "review", "all jurisdictions"],
+    link: "https://www.policinglaw.info/country/australia"
+  },
+  {
+    id: 27,
+    jurisdiction: "ALL",
+    type: "guideline",
+    title: "Excessive Force — Civil & Criminal Liability",
+    section: "Shine Lawyers — Australian Law on Excessive Force",
+    summary: "Across all Australian jurisdictions, there is no specific offence called 'excessive force' — however excessive force frequently amounts to assault, battery, murder or manslaughter. If a use of force is deemed excessive and beyond what is considered reasonable, the officer's actions will be found unlawful. This leaves them open to charges similar to any normal citizen, plus potential civil claims.",
+    quote: "Excessive force frequently amounts to an offence like assault, battery, murder or manslaughter. If a use of force is deemed excessive and beyond what is considered reasonable, the officers actions will be found unlawful. This leaves them open to charges, similar to any normal citizen.",
+    tags: ["all", "excessive force", "assault", "battery", "murder", "manslaughter", "civil liability", "national"],
+    link: "https://www.shine.com.au/service/public-liability-claims/excessive-force"
+  },
+  {
+    id: 28,
+    jurisdiction: "ALL",
+    type: "guideline",
+    title: "Reasonable Force — The National Legal Standard",
+    section: "Hamilton Janke Lawyers — Australian Reasonable Force Standard",
+    summary: "Across Australia, reasonable force is the minimum amount of force necessary to prevent harm or crime, protect oneself or property, or conduct a lawful arrest or prevent an escape. Any force used must be proportionate to the threat encountered and applied only while the threat is imminent. Assessed by what an average reasonable person would consider appropriate under the circumstances.",
+    quote: "Under Australian law, any force used must be proportionate to the threat encountered and applied only while the threat is imminent.",
+    tags: ["all", "reasonable force", "proportionate", "imminent", "national standard", "reasonable person"],
+    link: "https://www.hamiltonjanke.com.au/reasonable-force/"
+  }
+];
+
+let currentJurisdiction = 'ALL';
+let currentFilter = 'all';
+let currentTopic = null;
+let searchTerm = '';
+
+function selectJurisdiction(j) {
+  currentJurisdiction = j;
+  document.getElementById('splash').classList.add('splash-fade');
+  const app = document.getElementById('app');
+  app.style.display = 'block';
+  app.classList.add('app-fade');
+  document.getElementById('jBadge').textContent = j === 'ALL' ? 'ALL STATES ↩' : j + ' ↩';
+  renderCards();
+  setTimeout(() => {
+    document.getElementById('splash').style.display = 'none';
+  }, 500);
+}
+
+function resetJurisdiction() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+  document.getElementById('splash').classList.remove('splash-fade');
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderCards();
+}
+
+function setTopic(t, el) {
+  if (currentTopic === t) {
+    currentTopic = null;
+    document.querySelectorAll('[data-topic]').forEach(b => b.classList.remove('active'));
+  } else {
+    currentTopic = t;
+    document.querySelectorAll('[data-topic]').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+  renderCards();
+}
+
+function doSearch() {
+  searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+  renderCards();
+}
+
+function highlight(text, term) {
+  if (!term) return text;
+  const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+function getFiltered() {
+  return LAW_DATA.filter(item => {
+    // Jurisdiction
+    if (currentJurisdiction !== 'ALL') {
+      if (item.jurisdiction !== currentJurisdiction && item.jurisdiction !== 'ALL') return false;
+    }
+    // Type filter
+    if (currentFilter !== 'all' && item.type !== currentFilter) return false;
+    // Topic filter
+    if (currentTopic) {
+      const haystack = (item.title + ' ' + item.summary + ' ' + item.tags.join(' ') + ' ' + (item.quote||'')).toLowerCase();
+      if (!haystack.includes(currentTopic)) return false;
+    }
+    // Search
+    if (searchTerm) {
+      const haystack = (item.title + ' ' + item.summary + ' ' + item.section + ' ' + item.tags.join(' ') + ' ' + (item.quote||'')).toLowerCase();
+      if (!haystack.includes(searchTerm)) return false;
+    }
+    return true;
+  });
+}
+
+function renderCards() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('lawGrid');
+  const info = document.getElementById('resultsInfo');
+  info.textContent = `${filtered.length} result${filtered.length !== 1 ? 's' : ''} — ${currentJurisdiction} jurisdiction`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="no-results">
+      <div class="no-results-icon">⚖️</div>
+      <h3>No Results Found</h3>
+      <p>Try different search terms or change your filters</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((item, i) => {
+    const delay = Math.min(i * 40, 300);
+    const h = (t) => highlight(t, searchTerm);
+    return `<div class="law-card" style="animation-delay:${delay}ms">
+      <div class="card-header">
+        <span class="card-type type-${item.type}">${item.type === 'act' ? 'ACT / SECTION' : item.type === 'case' ? 'CASE LAW' : 'GUIDELINE'}</span>
+        <div class="card-title">${h(item.title)}</div>
+        <span class="card-jurisdiction">${item.jurisdiction}</span>
+      </div>
+      <div class="card-section">${h(item.section)}</div>
+      <div class="card-summary">${h(item.summary)}</div>
+      ${item.quote ? `<div class="card-quote">"${h(item.quote)}"</div>` : ''}
+      <div class="card-tags">${item.tags.map(t => `<span class="tag">${highlight(t, searchTerm)}</span>`).join('')}</div>
+      <a class="card-link" href="${item.link}" target="_blank" rel="noopener">↗ View Source</a>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
